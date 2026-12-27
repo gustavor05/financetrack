@@ -1,0 +1,369 @@
+@using System.Globalization
+@model FinanceTrack.Models.TransacaoFiltroViewModel
+
+@{
+    ViewData["Title"] = "Transações";
+
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h2 class="fw-bold mb-0">
+            Movimentações financeiras
+        </h2>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Nova transação
+        </a>
+
+    </div>
+
+    <p class="text-muted">
+        Gerencie e analise suas receitas e despesas.
+    </p>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Sucesso"]
+        </div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Erro"]
+        </div>
+    }
+
+    <!-- Filtros financeiros -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="mb-0">
+                Filtros financeiros
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Index" method="get">
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-3">
+
+                        <label asp-for="Mes"
+                               class="form-label">
+                            Mês
+                        </label>
+
+                        <select asp-for="Mes"
+                                asp-items="Model.Meses"
+                                class="form-select">
+
+                            <option value="">
+                                Todos os meses
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+
+                        <label asp-for="Ano"
+                               class="form-label">
+                            Ano
+                        </label>
+
+                        <select asp-for="Ano"
+                                asp-items="Model.Anos"
+                                class="form-select">
+
+                            <option value="">
+                                Todos os anos
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+
+                        <label asp-for="Tipo"
+                               class="form-label">
+                            Tipo
+                        </label>
+
+                        <select asp-for="Tipo"
+                                class="form-select">
+
+                            <option value="">
+                                Todos os tipos
+                            </option>
+
+                            <option value="Receita">
+                                Receita
+                            </option>
+
+                            <option value="Despesa">
+                                Despesa
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+
+                        <label asp-for="CategoriaId"
+                               class="form-label">
+                            Categoria
+                        </label>
+
+                        <select asp-for="CategoriaId"
+                                asp-items="Model.Categorias"
+                                class="form-select">
+
+                            <option value="">
+                                Todas as categorias
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Filtrar
+
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Limpar filtros
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Indicadores financeiros -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card bg-success text-white shadow-sm">
+
+                <div class="card-body">
+
+                    <h6>Total de receitas</h6>
+
+                    <h2>
+                        @Model.TotalReceitas.ToString("C", cultura)
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card bg-danger text-white shadow-sm">
+
+                <div class="card-body">
+
+                    <h6>Total de despesas</h6>
+
+                    <h2>
+                        @Model.TotalDespesas.ToString("C", cultura)
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card bg-primary text-white shadow-sm">
+
+                <div class="card-body">
+
+                    <h6>Saldo dos registros filtrados</h6>
+
+                    <h2>
+                        @Model.Saldo.ToString("C", cultura)
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Tabela de transações -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white d-flex
+                    justify-content-between align-items-center">
+
+            <h5 class="mb-0">
+                Transações cadastradas
+            </h5>
+
+            <span class="badge bg-secondary">
+
+                @Model.TotalTransacoes registro(s)
+
+            </span>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Transacoes.Any())
+                        {
+                            <tr>
+
+                                <td colspan="7"
+                                    class="text-center text-muted py-4">
+
+                                    Nenhuma transação encontrada.
+
+                                </td>
+
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var transacao in Model.Transacoes)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @transacao.TransacaoId
+                                    </td>
+
+                                    <td>
+                                        @transacao.DataTransacao.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @transacao.Descricao
+                                    </td>
+
+                                    <td>
+                                        @transacao.Categoria.Nome
+                                    </td>
+
+                                    <td>
+
+                                        @if (transacao.Categoria.Tipo == "Receita")
+                                        {
+                                            <span class="badge bg-success">
+                                                Receita
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Despesa
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (transacao.Categoria.Tipo == "Receita")
+                                        {
+                                            <span class="text-success fw-bold">
+                                                + @transacao.Valor.ToString("C", cultura)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger fw-bold">
+                                                - @transacao.Valor.ToString("C", cultura)
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@transacao.TransacaoId"
+                                           class="btn btn-warning btn-sm">
+
+                                            Editar
+
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@transacao.TransacaoId"
+                                           class="btn btn-danger btn-sm">
+
+                                            Excluir
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

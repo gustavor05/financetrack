@@ -1,0 +1,227 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br" data-bs-theme="dark">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - FinanceTrack</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/FinanceTrack.styles.css"
+          asp-append-version="true" />
+
+</head>
+
+<body>
+
+    @{
+        var controllerAtual =
+            ViewContext.RouteData.Values["controller"]?.ToString();
+    }
+
+    <div class="app-layout">
+
+        <!-- Menu lateral -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="sidebar-brand">
+
+                <div class="brand-icon">FT</div>
+
+                <div>
+                    <span class="brand-name">FinanceTrack</span>
+                    <small>Controle financeiro</small>
+                </div>
+
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <span class="menu-label">
+                GERENCIAMENTO
+            </span>
+
+            <nav class="sidebar-nav">
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="menu-item @(controllerAtual == "Home" ? "active" : "")">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <rect x="3" y="3"
+                              width="7" height="7" rx="1" />
+
+                        <rect x="14" y="3"
+                              width="7" height="7" rx="1" />
+
+                        <rect x="3" y="14"
+                              width="7" height="7" rx="1" />
+
+                        <rect x="14" y="14"
+                              width="7" height="7" rx="1" />
+
+                    </svg>
+
+                    Dashboard
+
+                </a>
+
+                <a asp-controller="Transacoes"
+                   asp-action="Index"
+                   class="menu-item @(controllerAtual == "Transacoes" ? "active" : "")">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <path d="M3 7h18M17 3l4 4-4 4" />
+
+                        <path d="M21 17H3m4-4-4 4 4 4" />
+
+                    </svg>
+
+                    Transações
+
+                </a>
+
+                <a asp-controller="Categorias"
+                   asp-action="Index"
+                   class="menu-item @(controllerAtual == "Categorias" ? "active" : "")">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <path d="M12 3 2 8l10 5 10-5-10-5Z" />
+
+                        <path d="m2 12 10 5 10-5" />
+
+                        <path d="m2 16 10 5 10-5" />
+
+                    </svg>
+
+                    Categorias
+
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-divider"></div>
+
+                <div class="system-status">
+
+                    <span class="status-dot"></span>
+
+                    FinanceTrack
+
+                </div>
+
+                <small class="sidebar-version">
+                    Versão 1.0
+                </small>
+
+            </div>
+
+        </aside>
+
+        <div class="sidebar-overlay"
+             id="sidebarOverlay"></div>
+
+        <!-- Conteúdo principal -->
+
+        <div class="main-content">
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button type="button"
+                            id="menuToggle"
+                            class="menu-toggle"
+                            aria-label="Abrir menu"
+                            aria-controls="sidebar"
+                            aria-expanded="false">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+
+                            <path d="M3 6h18M3 12h18M3 18h18" />
+
+                        </svg>
+
+                    </button>
+
+                    <span class="topbar-title">
+                        Gestão financeira
+                    </span>
+
+                </div>
+
+            <div class="topbar-right">
+
+                <div class="user-avatar">
+                    GR
+                </div>
+
+            </div>
+
+            </header>
+
+            <main class="page-content">
+
+                @RenderBody()
+
+            </main>
+
+            <footer class="app-footer">
+
+                <span>
+                    &copy; @DateTime.Now.Year FinanceTrack
+                </span>
+
+                <span>
+                    Desenvolvido por Gustavo Ramos
+                </span>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

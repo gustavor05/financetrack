@@ -1,0 +1,146 @@
+@model FinanceTrack.Models.TransacaoFormViewModel
+
+@{
+    ViewData["Title"] = "Nova transação";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold">
+        Nova transação
+    </h2>
+
+    <p class="text-muted">
+        Cadastre uma nova receita ou despesa.
+    </p>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white">
+
+            <h5 class="mb-0">
+                Dados da transação
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Descricao"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Descricao"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Ex: Pagamento mensal" />
+
+                    <span asp-validation-for="Descricao"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Valor"
+                               class="form-label">
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                R$
+                            </span>
+
+                            <input asp-for="Valor"
+                                   type="text"
+                                   inputmode="decimal"
+                                   class="form-control"
+                                   placeholder="1500,50"
+                                   maxlength="13" />
+
+                        </div>
+
+                        <span asp-validation-for="Valor"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="DataTransacao"
+                               class="form-label">
+                        </label>
+
+                        <input asp-for="DataTransacao"
+                               type="date"
+                               asp-format="{0:yyyy-MM-dd}"
+                               class="form-control" />
+
+                        <span asp-validation-for="DataTransacao"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="CategoriaId"
+                           class="form-label">
+                    </label>
+
+                    <select asp-for="CategoriaId"
+                            asp-items="ViewBag.Categorias"
+                            class="form-select">
+
+                        <option value="">
+                            Selecione uma categoria
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="CategoriaId"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    Salvar transação
+
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+
+                    Cancelar
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

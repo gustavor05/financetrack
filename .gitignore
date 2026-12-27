@@ -1,0 +1,50 @@
+# Arquivos de compilação
+[Bb]in/
+[Oo]bj/
+out/
+publish/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio Code
+.vscode/
+
+# Configurações locais
+appsettings.Local.json
+appsettings.Development.json
+secrets.json
+.env
+.env.*
+
+# Banco de dados
+*.mdf
+*.ldf
+*.ndf
+*.bak
+
+# Logs
+*.log
+logs/
+
+# Resultados de testes
+TestResults/
+coverage/
+
+# Arquivos temporários
+*.tmp
+*.temp
+*.cache
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Pacotes
+*.nupkg
+*.snupkg

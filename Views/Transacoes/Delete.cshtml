@@ -1,0 +1,141 @@
+@using System.Globalization
+@model FinanceTrack.Models.Transaco
+
+@{
+    ViewData["Title"] = "Excluir transação";
+
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold">
+        Excluir transação
+    </h2>
+
+    <p class="text-muted">
+        Confirme a exclusão da movimentação financeira.
+    </p>
+
+    <div class="alert alert-warning">
+
+        <strong>Atenção!</strong>
+
+        Esta ação não poderá ser desfeita e afetará
+        os indicadores financeiros.
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-danger text-white">
+
+            Confirmar exclusão
+
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-3">
+                    ID
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.TransacaoId
+                </dd>
+
+                <dt class="col-sm-3">
+                    Descrição
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Descricao
+                </dd>
+
+                <dt class="col-sm-3">
+                    Data
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.DataTransacao.ToString("dd/MM/yyyy")
+                </dd>
+
+                <dt class="col-sm-3">
+                    Categoria
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Categoria.Nome
+                </dd>
+
+                <dt class="col-sm-3">
+                    Tipo
+                </dt>
+
+                <dd class="col-sm-9">
+
+                    @if (Model.Categoria.Tipo == "Receita")
+                    {
+                        <span class="badge bg-success">
+                            Receita
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">
+                            Despesa
+                        </span>
+                    }
+
+                </dd>
+
+                <dt class="col-sm-3">
+                    Valor
+                </dt>
+
+                <dd class="col-sm-9">
+
+                    @if (Model.Categoria.Tipo == "Receita")
+                    {
+                        <span class="text-success fw-bold">
+                            + @Model.Valor.ToString("C", cultura)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="text-danger fw-bold">
+                            - @Model.Valor.ToString("C", cultura)
+                        </span>
+                    }
+
+                </dd>
+
+            </dl>
+
+            <form asp-action="Delete"
+                  asp-route-id="@Model.TransacaoId"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-danger">
+
+                    Confirmar exclusão
+
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+
+                    Cancelar
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,79 @@
+@model FinanceTrack.Models.Categoria
+
+@{
+    ViewData["Title"] = "Excluir categoria";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold">Excluir categoria</h2>
+
+    <p class="text-muted">
+        Confirme a exclusão da categoria selecionada.
+    </p>
+
+    <div class="alert alert-warning">
+
+        <strong>Atenção!</strong>
+
+        Esta ação não poderá ser desfeita.
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-danger text-white">
+            Confirmar exclusão
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-3">
+                    ID
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.CategoriaId
+                </dd>
+
+                <dt class="col-sm-3">
+                    Nome
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Nome
+                </dd>
+
+                <dt class="col-sm-3">
+                    Tipo
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Tipo
+                </dd>
+
+            </dl>
+
+            <form asp-action="Delete"
+                  asp-route-id="@Model.CategoriaId"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    Confirmar exclusão
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

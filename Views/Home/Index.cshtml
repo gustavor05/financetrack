@@ -1,0 +1,538 @@
+﻿@using System.Globalization
+@using System.Text.Json
+@model FinanceTrack.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
+
+    var dadosDashboard = JsonSerializer.Serialize(new
+    {
+        meses = Model.EvolucaoMensal
+            .Select(m => m.NomeMes),
+
+        receitas = Model.EvolucaoMensal
+            .Select(m => m.Receitas),
+
+        despesas = Model.EvolucaoMensal
+            .Select(m => m.Despesas),
+
+        saldos = Model.EvolucaoMensal
+            .Select(m => m.Saldo),
+
+        categoriasDespesas = Model.DespesasPorCategoria
+            .Select(c => c.Categoria),
+
+        valoresDespesas = Model.DespesasPorCategoria
+            .Select(c => c.Total),
+
+        categoriasReceitas = Model.ReceitasPorCategoria
+            .Select(c => c.Categoria),
+
+        valoresReceitas = Model.ReceitasPorCategoria
+            .Select(c => c.Total)
+    });
+}
+
+<div class="container mt-4">
+
+    <!-- Cabeçalho -->
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center mb-4 gap-3">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                Dashboard financeiro
+            </h2>
+
+            <p class="text-muted mb-0">
+                Acompanhe o desempenho das suas finanças.
+            </p>
+
+        </div>
+
+        <form asp-action="Index"
+              method="get"
+              class="d-flex align-items-center gap-2">
+
+            <label for="ano" class="fw-bold">
+                Ano:
+            </label>
+
+            <select id="ano"
+                    name="ano"
+                    class="form-select"
+                    onchange="this.form.submit()">
+
+                @foreach (var ano in Model.AnosDisponiveis)
+                {
+                    <option value="@ano"
+                            selected="@(ano == Model.Ano)">
+
+                        @ano
+
+                    </option>
+                }
+
+            </select>
+
+        </form>
+
+    </div>
+
+    <!-- Indicadores financeiros -->
+
+    <div class="row mb-4">
+
+        <div class="col-xl-3 col-md-6 mb-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Total de receitas
+                    </h6>
+
+                    <h3 class="text-success fw-bold">
+
+                        @Model.TotalReceitas.ToString("C", cultura)
+
+                    </h3>
+
+                    <small class="text-muted">
+                        Receitas do período
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Total de despesas
+                    </h6>
+
+                    <h3 class="text-danger fw-bold">
+
+                        @Model.TotalDespesas.ToString("C", cultura)
+
+                    </h3>
+
+                    <small class="text-muted">
+                        Despesas do período
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Saldo financeiro
+                    </h6>
+
+                    <h3 class="fw-bold @(Model.Saldo >= 0
+                        ? "text-primary" : "text-danger")">
+
+                        @Model.Saldo.ToString("C", cultura)
+
+                    </h3>
+
+                    <small class="text-muted">
+                        Receitas menos despesas
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Taxa de economia
+                    </h6>
+
+                    <h3 class="fw-bold @(Model.Saldo >= 0
+                        ? "text-success" : "text-danger")">
+
+                        @if (Model.TotalReceitas > 0)
+                        {
+                            @($"{Model.TaxaEconomia.ToString("N2", cultura)}%")
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+
+                    </h3>
+
+                    <small class="text-muted">
+                        Percentual da receita economizada
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Total de movimentações -->
+
+    <div class="alert alert-light border mb-4">
+
+        <strong>@Model.TotalTransacoes</strong>
+
+        movimentação(ões) financeira(s) em @Model.Ano.
+
+    </div>
+
+    <!-- Evolução mensal -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+
+            <h5 class="mb-0 fw-bold">
+                Evolução financeira mensal
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div style="height: 350px;">
+
+                <canvas id="graficoEvolucao"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Gráficos por categoria -->
+
+    <div class="row mb-4">
+
+        <div class="col-lg-6 mb-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white">
+
+                    <h5 class="mb-0 fw-bold">
+                        Despesas por categoria
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    @if (Model.DespesasPorCategoria.Any())
+                    {
+                        <div style="height: 300px;">
+
+                            <canvas id="graficoDespesas"></canvas>
+
+                        </div>
+
+                        <div class="table-responsive mt-3">
+
+                            <table class="table table-sm">
+
+                                <thead>
+                                    <tr>
+                                        <th>Categoria</th>
+                                        <th>Valor</th>
+                                        <th>%</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var categoria in
+                                        Model.DespesasPorCategoria)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                @categoria.Categoria
+                                            </td>
+
+                                            <td>
+                                                @categoria.Total.ToString("C", cultura)
+                                            </td>
+
+                                            <td>
+                                                @categoria.Percentual.ToString("N2", cultura)%
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-5">
+
+                            Nenhuma despesa no período.
+
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6 mb-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white">
+
+                    <h5 class="mb-0 fw-bold">
+                        Receitas por categoria
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    @if (Model.ReceitasPorCategoria.Any())
+                    {
+                        <div style="height: 300px;">
+
+                            <canvas id="graficoReceitas"></canvas>
+
+                        </div>
+
+                        <div class="table-responsive mt-3">
+
+                            <table class="table table-sm">
+
+                                <thead>
+                                    <tr>
+                                        <th>Categoria</th>
+                                        <th>Valor</th>
+                                        <th>%</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var categoria in
+                                        Model.ReceitasPorCategoria)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                @categoria.Categoria
+                                            </td>
+
+                                            <td>
+                                                @categoria.Total.ToString("C", cultura)
+                                            </td>
+
+                                            <td>
+                                                @categoria.Percentual.ToString("N2", cultura)%
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-5">
+
+                            Nenhuma receita no período.
+
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Últimas movimentações -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white d-flex
+                    justify-content-between align-items-center">
+
+            <h5 class="mb-0 fw-bold">
+                Últimas movimentações
+            </h5>
+
+            <a asp-controller="Transacoes"
+               asp-action="Index"
+               asp-route-ano="@Model.Ano"
+               class="btn btn-outline-primary btn-sm">
+
+                Ver todas
+
+            </a>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.UltimasTransacoes.Any())
+                        {
+                            <tr>
+
+                                <td colspan="5"
+                                    class="text-center text-muted py-4">
+
+                                    Nenhuma movimentação encontrada.
+
+                                </td>
+
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var transacao in
+                                Model.UltimasTransacoes)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @transacao.DataTransacao.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @transacao.Descricao
+                                    </td>
+
+                                    <td>
+                                        @transacao.Categoria.Nome
+                                    </td>
+
+                                    <td>
+
+                                        @if (transacao.Categoria.Tipo == "Receita")
+                                        {
+                                            <span class="badge bg-success">
+                                                Receita
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Despesa
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (transacao.Categoria.Tipo == "Receita")
+                                        {
+                                            <span class="text-success fw-bold">
+
+                                                + @transacao.Valor.ToString("C", cultura)
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger fw-bold">
+
+                                                - @transacao.Valor.ToString("C", cultura)
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script id="dados-dashboard" type="application/json">
+    @Html.Raw(dadosDashboard)
+</script>
+
+@section Scripts {
+
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+
+    <script src="~/js/dashboard.js"
+            asp-append-version="true"></script>
+
+}

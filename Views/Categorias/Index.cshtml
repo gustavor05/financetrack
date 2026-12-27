@@ -1,0 +1,151 @@
+@model IEnumerable<FinanceTrack.Models.Categoria>
+
+@{
+    ViewData["Title"] = "Categorias";
+
+    var totalCategorias = Model.Count();
+    var totalReceitas = Model.Count(c => c.Tipo == "Receita");
+    var totalDespesas = Model.Count(c => c.Tipo == "Despesa");
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h2 class="fw-bold mb-0">
+            Categorias financeiras
+        </h2>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Nova categoria
+        </a>
+
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Sucesso"]
+        </div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Erro"]
+        </div>
+    }
+
+    <p class="text-muted">
+        Gerencie as categorias de receitas e despesas.
+    </p>
+
+    <div class="row mb-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-primary text-white shadow-sm">
+                <div class="card-body">
+                    <h6>Total de categorias</h6>
+                    <h2>@totalCategorias</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-success text-white shadow-sm">
+                <div class="card-body">
+                    <h6>Categorias de receitas</h6>
+                    <h2>@totalReceitas</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-danger text-white shadow-sm">
+                <div class="card-body">
+                    <h6>Categorias de despesas</h6>
+                    <h2>@totalDespesas</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Categorias cadastradas</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th>Ações</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var categoria in Model)
+                        {
+                            <tr>
+
+                                <td>@categoria.CategoriaId</td>
+
+                                <td>@categoria.Nome</td>
+
+                                <td>
+                                    @if (categoria.Tipo == "Receita")
+                                    {
+                                        <span class="badge bg-success">
+                                            Receita
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Despesa
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@categoria.CategoriaId"
+                                       class="btn btn-warning btn-sm">
+                                        Editar
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@categoria.CategoriaId"
+                                       class="btn btn-danger btn-sm">
+                                        Excluir
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
